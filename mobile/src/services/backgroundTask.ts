@@ -3,7 +3,7 @@ import Constants from "expo-constants";
 import * as TaskManager from "expo-task-manager";
 import * as BackgroundTask from "expo-background-task";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import api from "../api/axios";
+import api from "../api";
 
 export const BACKGROUND_SYNC_TASK = "BACKGROUND_SYNC_TASK";
 
@@ -59,22 +59,7 @@ TaskManager.defineTask(BACKGROUND_SYNC_TASK, async () => {
 });
 
 export const registerBackgroundSync = async () => {
-  try {
-    const Notifications = await getNotificationsModule();
-    if (Notifications) {
-      const { status } = await Notifications.requestPermissionsAsync();
-      if (status !== 'granted') {
-        console.log('Notification permissions not granted');
-      }
-    }
-
-    const isRegistered = await TaskManager.isTaskRegisteredAsync(BACKGROUND_SYNC_TASK);
-    if (!isRegistered) {
-      await BackgroundTask.registerTaskAsync(BACKGROUND_SYNC_TASK, {
-        minimumInterval: 15,
-      });
-    }
-  } catch (error) {
-    console.error(error);
-  }
+  // Offline/local build: no backend to sync with, so no background task
+  // and no notification permission prompt on startup.
+  return;
 };
