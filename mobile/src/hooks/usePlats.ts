@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import api from "../api/axios";
+import api from "../api";
 import { Plat } from "../types/plat";
 
 export const usePlats = (setLastSyncDate: (date: string) => void, setIsOffline: (status: boolean) => void) => {

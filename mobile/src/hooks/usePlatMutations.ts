@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "react-native";
-import api from "../api/axios";
+import api from "../api";
 
 export const usePlatMutations = () => {
   const queryClient = useQueryClient();
