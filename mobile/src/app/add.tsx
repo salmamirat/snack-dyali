@@ -1,7 +1,7 @@
 import { View, StyleSheet, Alert } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import api from "../api/axios";
+import api from "../api";
 import PlatForm from "../components/PlatForm";
 
 export default function AddPlat() {

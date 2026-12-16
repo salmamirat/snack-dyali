@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { registerBackgroundSync } from "../services/backgroundTask";
 import { Stack as ExpoStack } from "expo-router";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -17,7 +18,7 @@ export default function Layout() {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <SafeAreaProvider><QueryClientProvider client={queryClient}>
       <ExpoStack
         screenOptions={{
           headerStyle: {
@@ -32,9 +33,11 @@ export default function Layout() {
         }}
       >
         <ExpoStack.Screen name="index" options={{ headerShown: false }} />
+        <ExpoStack.Screen name="login" options={{ headerShown: false }} />
+        <ExpoStack.Screen name="register" options={{ headerShown: false }} />
         <ExpoStack.Screen name="add" options={{ title: "Snack Dyali", presentation: "modal" }} />
         <ExpoStack.Screen name="edit/[id]" options={{ title: "Snack Dyali", presentation: "modal" }} />
       </ExpoStack>
-    </QueryClientProvider>
+    </QueryClientProvider></SafeAreaProvider>
   );
 }
