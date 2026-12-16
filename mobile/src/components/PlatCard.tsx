@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Switch, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, Switch, StyleSheet, Image } from "react-native";
 import { Edit2, Trash2 } from "lucide-react-native";
 import { Plat } from "../types/plat";
 
@@ -9,10 +9,40 @@ interface PlatCardProps {
   onToggleDispo: (value: boolean) => void;
 }
 
+// Photos locales (assets/images/plats) : aucun internet necessaire.
+const PLAT_IMAGES = {
+  tacos: require("../../assets/images/plats/tacos.jpg"),
+  sandwich: require("../../assets/images/plats/sandwich.jpg"),
+  panini: require("../../assets/images/plats/panini.jpg"),
+  pizza: require("../../assets/images/plats/pizza.jpg"),
+  jus: require("../../assets/images/plats/jus.jpg"),
+  soda: require("../../assets/images/plats/soda.jpg"),
+  eau: require("../../assets/images/plats/eau.jpg"),
+  burger: require("../../assets/images/plats/burger.jpg"),
+};
+
+function platImage(plat: Plat) {
+  const n = plat.nom.toLowerCase();
+  if (n.includes("pizza")) return PLAT_IMAGES.pizza;
+  if (n.includes("panini")) return PLAT_IMAGES.panini;
+  if (n.includes("tacos")) return PLAT_IMAGES.tacos;
+  if (n.includes("sandwich")) return PLAT_IMAGES.sandwich;
+  if (n.includes("jus")) return PLAT_IMAGES.jus;
+  if (n.includes("soda") || n.includes("coca") || n.includes("cola")) return PLAT_IMAGES.soda;
+  if (n.includes("eau")) return PLAT_IMAGES.eau;
+  if (n.includes("burger")) return PLAT_IMAGES.burger;
+  const c = plat.categorie.toLowerCase();
+  if (c === "boissons") return PLAT_IMAGES.soda;
+  if (c === "tacos") return PLAT_IMAGES.tacos;
+  if (c === "sandwichs") return PLAT_IMAGES.sandwich;
+  return PLAT_IMAGES.burger;
+}
+
 export default function PlatCard({ plat, onEdit, onDelete, onToggleDispo }: PlatCardProps) {
   return (
     <View style={styles.card}>
       <View style={styles.imagePlaceholder}>
+        <Image source={platImage(plat)} style={styles.platImage} resizeMode="cover" />
         <View style={styles.dispoBadgeWrapper}>
           <Text style={[styles.dispoBadge, !plat.disponible && styles.ruptureBadge]}>
             {plat.disponible ? "Disponible" : "Indisponible"}
@@ -56,8 +86,9 @@ export default function PlatCard({ plat, onEdit, onDelete, onToggleDispo }: Plat
 
 const styles = StyleSheet.create({
   card: { backgroundColor: "#ffffff", borderRadius: 16, overflow: "hidden", marginBottom: 12, elevation: 1, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8 },
-  imagePlaceholder: { height: 140, backgroundColor: "#eeeeee", padding: 12, alignItems: "flex-end" },
-  dispoBadgeWrapper: { backgroundColor: "#ffffff", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
+  imagePlaceholder: { height: 140 },
+  platImage: { width: "100%", height: "100%" },
+  dispoBadgeWrapper: { position: "absolute", top: 12, right: 12, backgroundColor: "#ffffff", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
   dispoBadge: { color: "#006e1c", fontSize: 11, fontWeight: "700" },
   ruptureBadge: { color: "#ba1a1a" },
   cardInfo: { padding: 12 },
