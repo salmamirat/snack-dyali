@@ -1,7 +1,7 @@
 import { View, StyleSheet, Alert, ActivityIndicator, Text } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import api from "../../api/axios";
+import api from "../../api";
 import PlatForm from "../../components/PlatForm";
 
 export default function EditPlat() {
