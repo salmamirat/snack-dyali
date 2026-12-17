@@ -16,7 +16,7 @@ jobs:
       - name: Check out audited commit
         uses: actions/checkout@v4
         with:
-          ref: a67563a8e202e946a737677d2f3b22a11439da3d
+          ref: ec318c34999fef3757ed5dfe9e18d55d7286089d
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
