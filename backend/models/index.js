@@ -1,3 +1,4 @@
 const Plat = require("./Plat");
+const User = require("./User");
 
-module.exports = {Plat};
+module.exports = { Plat, User };
