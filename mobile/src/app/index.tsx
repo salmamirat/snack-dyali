@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, TextInput, Alert } from "react-native";
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, TextInput, Alert, ScrollView } from "react-native";
 import { useQueryClient, useQuery, useMutation } from "@tanstack/react-query";
 import { useRouter, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -70,7 +70,7 @@ export default function Home() {
   const deleteOrder = (id: number) => saveOrders(orders.filter((o) => o.id !== id));
   const handleLogout = async () => { await logout(); router.replace("/login" as any); };
 
-  const categories = ["Tout", "Sandwichs", "Tacos", "Boissons"];
+  const categories = ["Tout", "Tacos", "Sandwichs", "Burgers", "Pizzas", "Paninis", "Boissons"];
 
   useEffect(() => {
     const loadInitialSyncTime = async () => {
@@ -179,7 +179,7 @@ export default function Home() {
           />
         </View>
 
-        <View style={styles.categories}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesScroll} contentContainerStyle={styles.categories}>
           {categories.map(cat => (
             <TouchableOpacity
               key={cat}
@@ -189,7 +189,7 @@ export default function Home() {
               <Text style={[styles.categoryText, activeCategory === cat && styles.categoryTextActive]}>{cat}</Text>
             </TouchableOpacity>
           ))}
-        </View>
+        </ScrollView>
 
         <FlatList
           data={filteredPlats}
@@ -301,7 +301,8 @@ const styles = StyleSheet.create({
   pageTitle: { fontSize: 20, fontWeight: "600", color: "#1a1c1c", marginBottom: 16 },
   searchContainer: { flexDirection: "row", alignItems: "center", backgroundColor: "#ffffff", borderRadius: 8, paddingHorizontal: 12, height: 48, marginBottom: 16, borderWidth: 1, borderColor: "#e2e2e2" },
   searchInput: { flex: 1, marginLeft: 8, fontSize: 14, color: "#1a1c1c" },
-  categories: { flexDirection: "row", gap: 8, marginBottom: 16 },
+  categoriesScroll: { marginBottom: 16 },
+  categories: { flexDirection: "row", gap: 8, paddingRight: 16 },
   categoryPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 9999, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#e2e2e2" },
   categoryPillActive: { backgroundColor: "#9b4500", borderColor: "#9b4500" },
   categoryText: { color: "#564338", fontSize: 14, fontWeight: "400" },
