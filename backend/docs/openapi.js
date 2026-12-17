@@ -14,6 +14,20 @@ const openapi = {
   ],
 
   paths: {
+    "/api/auth/register": {
+      post: {
+        summary: "Créer un compte (bcrypt + PostgreSQL)",
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["name", "email", "password"], properties: { name: { type: "string" }, email: { type: "string" }, password: { type: "string" } } } } } },
+        responses: { 201: { description: "Compte créé" }, 409: { description: "Email déjà utilisé" } },
+      },
+    },
+    "/api/auth/login": {
+      post: {
+        summary: "Se connecter, retourne un JWT",
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["email", "password"], properties: { email: { type: "string" }, password: { type: "string" } } } } } },
+        responses: { 200: { description: "Token JWT + utilisateur" }, 401: { description: "Email ou mot de passe incorrect" } },
+      },
+    },
     "/api/plats": {
       get: {
         summary: "Liste des plats",
@@ -25,7 +39,8 @@ const openapi = {
       },
 
       post: {
-        summary: "Créer un plat",
+        summary: "Créer un plat (JWT requis)",
+        security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
@@ -68,7 +83,8 @@ const openapi = {
       },
 
       put: {
-        summary: "Modifier un plat",
+        summary: "Modifier un plat (JWT requis)",
+        security: [{ bearerAuth: [] }],
         parameters: [
           {
             name: "id",
@@ -97,7 +113,8 @@ const openapi = {
       },
 
       delete: {
-        summary: "Supprimer un plat",
+        summary: "Supprimer un plat (JWT requis)",
+        security: [{ bearerAuth: [] }],
         parameters: [
           {
             name: "id",
@@ -118,6 +135,9 @@ const openapi = {
   },
 
   components: {
+    securitySchemes: {
+      bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+    },
     schemas: {
       Plat: {
         type: "object",
