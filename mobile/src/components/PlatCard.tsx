@@ -10,9 +10,14 @@ interface PlatCardProps {
 }
 
 // Photos locales (assets/images/plats) : aucun internet necessaire.
+// Chaque variante connue a sa propre photo (poulet / viande / mixte / thon...).
 const PLAT_IMAGES = {
   tacos: require("../../assets/images/plats/tacos.jpg"),
+  tacosViande: require("../../assets/images/plats/tacos-viande.jpg"),
+  tacosMixte: require("../../assets/images/plats/tacos-mixte.jpg"),
   sandwich: require("../../assets/images/plats/sandwich.jpg"),
+  sandwichThon: require("../../assets/images/plats/sandwich-thon.jpg"),
+  sandwichViande: require("../../assets/images/plats/sandwich-viande.jpg"),
   panini: require("../../assets/images/plats/panini.jpg"),
   pizza: require("../../assets/images/plats/pizza.jpg"),
   jus: require("../../assets/images/plats/jus.jpg"),
@@ -25,7 +30,12 @@ function platImage(plat: Plat) {
   const n = plat.nom.toLowerCase();
   if (n.includes("pizza")) return PLAT_IMAGES.pizza;
   if (n.includes("panini")) return PLAT_IMAGES.panini;
+  // Variantes d'abord, sinon tous les tacos/sandwichs auraient la meme photo.
+  if (n.includes("tacos") && n.includes("mixte")) return PLAT_IMAGES.tacosMixte;
+  if (n.includes("tacos") && (n.includes("viande") || n.includes("hach"))) return PLAT_IMAGES.tacosViande;
   if (n.includes("tacos")) return PLAT_IMAGES.tacos;
+  if (n.includes("thon")) return PLAT_IMAGES.sandwichThon;
+  if (n.includes("sandwich") && (n.includes("viande") || n.includes("boeuf") || n.includes("bœuf"))) return PLAT_IMAGES.sandwichViande;
   if (n.includes("sandwich")) return PLAT_IMAGES.sandwich;
   if (n.includes("jus")) return PLAT_IMAGES.jus;
   if (n.includes("soda") || n.includes("coca") || n.includes("cola")) return PLAT_IMAGES.soda;
