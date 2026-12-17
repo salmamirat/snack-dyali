@@ -4,8 +4,14 @@ const morgan = require("morgan");
 const cors = require("cors");
 
 const sequelize = require("./config/database");
+const { seedData } = require("./seed/seedData");
 const { apiReference } = require("@scalar/express-api-reference");
 const openapi = require("./docs/openapi");
+
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET is missing: copy backend/.env.example to backend/.env");
+  process.exit(1);
+}
 
 const app = express();
 
@@ -21,6 +27,7 @@ app.get("/test", (req, res) => {
   });
 });
 
+app.use("/api/auth", require("./routes/auth.routes"));
 app.use("/api/plats", require("./routes/plat.routes"));
 
 app.use(
@@ -38,6 +45,7 @@ sequelize
     console.log("Database connected");
     return sequelize.sync();
   })
+  .then(() => seedData())
   .then(() => {
     console.log("Tables synchronized");
 

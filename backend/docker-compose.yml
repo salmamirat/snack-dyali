@@ -1,22 +1,46 @@
+# Clone-and-run: `docker compose up --build` starts PostgreSQL + the API.
+# Dev-only default values below; override them in a local .env for anything real.
 services:
   postgres:
     image: postgres:16
     container_name: snack-postgres
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 123123
-      POSTGRES_DB: snack_dyali_db
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-snack_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-snack_dyali_db}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
       - snack-network
 
+  api:
+    build: .
+    container_name: snack-api
+    environment:
+      PORT: 3000
+      DB_NAME: ${POSTGRES_DB:-snack_dyali_db}
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-snack_dev_password}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - snack-network
 
 volumes:
   postgres_data:
-
 
 networks:
   snack-network:
