@@ -3,7 +3,7 @@ import Constants from "expo-constants";
 import * as TaskManager from "expo-task-manager";
 import * as BackgroundTask from "expo-background-task";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import api from "../api";
+import api, { IS_ONLINE_CONFIGURED } from "../api";
 
 export const BACKGROUND_SYNC_TASK = "BACKGROUND_SYNC_TASK";
 
@@ -59,7 +59,14 @@ TaskManager.defineTask(BACKGROUND_SYNC_TASK, async () => {
 });
 
 export const registerBackgroundSync = async () => {
-  // Offline/local build: no backend to sync with, so no background task
-  // and no notification permission prompt on startup.
-  return;
+  // Offline build (no EXPO_PUBLIC_API_URL): nothing to sync with, so no
+  // background task and no notification permission prompt on startup.
+  if (!IS_ONLINE_CONFIGURED) return;
+  try {
+    await BackgroundTask.registerTaskAsync(BACKGROUND_SYNC_TASK, {
+      minimumInterval: 15, // minutes, OS decides the real timing
+    });
+  } catch (error) {
+    console.warn("Background sync registration failed", error);
+  }
 };
