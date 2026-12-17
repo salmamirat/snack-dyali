@@ -11,9 +11,13 @@ Application fullstack de gestion du menu d'un snack à Béni Mellal.
 snack-dyali/
 ├── backend/          # API REST Node.js + Express + Sequelize
 │   ├── config/       # Configuration base de données
-│   ├── controllers/  # Logique métier (CRUD plats)
+│   ├── controllers/  # Logique métier (CRUD plats + auth JWT/bcrypt)
 │   ├── docs/         # Spécification OpenAPI
-│   ├── models/       # Modèle Sequelize (Plat)
+│   ├── models/       # Modèles Sequelize (Plat, User)
+│   ├── middlewares/  # Middleware JWT
+│   ├── seed/         # Seed 12 plats + utilisateur démo
+│   ├── Dockerfile    # Image API
+│   ├── docker-compose.yml  # PostgreSQL + API
 │   ├── routes/       # Routes Express
 │   └── server.js     # Point d'entrée
 ├── mobile/           # Application Expo (React Native)
@@ -32,71 +36,49 @@ snack-dyali/
 
 ---
 
-## 🛠️ Installation
+## 🛠️ Installation (clone-and-run)
 
 ### Prérequis
 
-- Node.js v18+
-- PostgreSQL 14+
-- Expo CLI (`npm install -g expo-cli`)
-- Un émulateur Android/iOS ou l'app Expo Go
+- Docker + Docker Compose (backend + PostgreSQL)
+- Node.js v18+ et Expo Go / émulateur (mobile)
 
-### 1. Base de données
-
-Créer une base PostgreSQL nommée `snack_dyali` :
-
-```sql
-CREATE DATABASE snack_dyali;
-```
-
-La table `plats` est créée automatiquement par Sequelize au démarrage du serveur. Schéma :
-
-```sql
-CREATE TABLE plats (
-  id SERIAL PRIMARY KEY,
-  nom VARCHAR(100) NOT NULL,
-  prix NUMERIC(6,2) NOT NULL,
-  categorie VARCHAR(50) NOT NULL,
-  disponible BOOLEAN DEFAULT true,
-  created_at TIMESTAMP DEFAULT NOW()
-);
-```
-
-### 2. Backend
+### 1. Backend + base de données (online)
 
 ```bash
 cd backend
-npm install
+docker compose up --build
 ```
 
-Configurer le fichier `.env` :
+Cela démarre PostgreSQL **et** l'API sur `http://localhost:3000`.
+Au premier démarrage, Sequelize crée les tables (`plats`, `users`) et le seed
+insère les 12 plats du menu + l'utilisateur démo `demo@snackdyali.local` / `demo1234`.
+Documentation interactive : **http://localhost:3000/docs** (Scalar).
 
-```env
-PORT=3000
-DB_NAME=snack_dyali
-DB_USER=postgres
-DB_PASSWORD=postgres
-DB_HOST=localhost
-DB_PORT=5432
-```
+> Sans Docker : créer une base PostgreSQL, copier `backend/.env.example` vers
+> `backend/.env`, puis `npm install && npm run dev`.
 
-Lancer le serveur :
-
-```bash
-npm run dev
-```
-
-Le serveur démarre sur `http://localhost:3000`.
-
-### 3. Mobile
+### 2. Mobile
 
 ```bash
 cd mobile
+cp .env.example .env   # EXPO_PUBLIC_API_URL selon ton cas (voir le fichier)
 npm install
 npm start
 ```
 
-Scanner le QR code avec Expo Go ou lancer sur un émulateur (`a` pour Android, `i` pour iOS).
+- Émulateur Android : `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000/api`
+- Téléphone physique : l'IP LAN de ton PC, ex. `http://192.168.1.10:3000/api`
+- iOS simulateur / web : `http://localhost:3000/api`
+
+### Online / offline
+
+- **Online** : si `EXPO_PUBLIC_API_URL` est défini et le backend répond,
+  l'app utilise l'API réelle (login/register JWT + bcrypt, plats en PostgreSQL).
+- **Offline** : sans `.env`, ou si le backend est injoignable, l'app bascule
+  automatiquement sur le menu local AsyncStorage (12 plats) et l'auth locale —
+  c'est le comportement de l'APK actuel. Dès que le backend répond à nouveau,
+  les requêtes repartent en online.
 
 ---
 
@@ -108,14 +90,18 @@ La documentation interactive est disponible sur **http://localhost:3000/docs** (
 
 | Méthode | Route            | Description          | Code |
 |---------|------------------|----------------------|------|
+| POST    | /api/auth/register | Créer un compte (bcrypt) | 201 |
+| POST    | /api/auth/login  | Login, retourne un JWT | 200 |
 | GET     | /api/plats       | Liste des plats      | 200  |
 | GET     | /api/plats/:id   | Détail d'un plat     | 200  |
-| POST    | /api/plats       | Créer un plat        | 201  |
-| PUT     | /api/plats/:id   | Modifier un plat     | 200  |
-| DELETE  | /api/plats/:id   | Supprimer un plat    | 204  |
+| POST    | /api/plats       | Créer un plat (JWT)  | 201  |
+| PUT     | /api/plats/:id   | Modifier un plat (JWT) | 200  |
+| DELETE  | /api/plats/:id   | Supprimer un plat (JWT) | 204  |
 
 ### Gestion d'erreurs
 
+- `401` : Token JWT manquant/invalide, ou login incorrect
+- `409` : Email déjà utilisé à l'inscription
 - `404` : Plat introuvable
 - `400` : Données invalides (nom vide, prix négatif)
 - `500` : Erreur serveur
@@ -128,7 +114,7 @@ C'est la fonctionnalité principale du projet.
 
 ### Fonctionnement
 
-1. **Enregistrement** : Au démarrage de l'app, une tâche de fond est enregistrée via `expo-task-manager` + `expo-background-task`.
+1. **Enregistrement** : En mode online (`EXPO_PUBLIC_API_URL` défini), une tâche de fond est enregistrée au démarrage via `expo-task-manager` + `expo-background-task`. En mode offline, aucune tâche n'est enregistrée.
 2. **Exécution** : L'OS décide quand exécuter la tâche (intervalle minimum ~15 min). La tâche appelle `GET /api/plats` avec Axios et sauvegarde le résultat + un timestamp dans `AsyncStorage`.
 3. **Mode hors-ligne** : Si le réseau échoue au lancement de l'app, les données du cache `AsyncStorage` sont affichées avec un bandeau "Mode hors-ligne".
 4. **Dernière synchro** : La date de dernière synchronisation est affichée sur l'écran Liste ("il y a X min").
@@ -166,7 +152,7 @@ C'est la fonctionnalité principale du projet.
 
 ## 🧪 Démo (5 minutes)
 
-1. Lancer le backend (`cd backend && npm run dev`)
+1. Lancer le backend (`cd backend && docker compose up --build`)
 2. Lancer le mobile (`cd mobile && npm start`)
 3. Parcours CRUD : créer un plat → modifier → toggle disponibilité → supprimer
 4. Couper le backend (Ctrl+C) → ouvrir l'app → bandeau "Mode hors-ligne" visible, données du cache affichées
