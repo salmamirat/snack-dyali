@@ -1,0 +1,33 @@
+name: CI - clone and run test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start PostgreSQL + API with Docker Compose
+        working-directory: backend
+        run: docker compose up --build -d
+      - name: Wait for API
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000/test; then echo "API up"; exit 0; fi
+            sleep 3
+          done
+          echo "API did not start"; exit 1
+      - name: Menu is seeded (12 plats)
+        run: |
+          count=$(curl -sf http://localhost:3000/api/plats | python3 -c "import sys,json; d=json.load(sys.stdin); print(len(d if isinstance(d,list) else d.get('data',d.get('plats',[]))))")
+          echo "plats: $count"; test "$count" -ge 12
+      - name: Register and login (JWT)
+        run: |
+          curl -sf -X POST http://localhost:3000/api/auth/register -H 'Content-Type: application/json' -d '{"name":"CI Test","email":"ci@test.local","password":"ci123456"}'
+          token=$(curl -sf -X POST http://localhost:3000/api/auth/login -H 'Content-Type: application/json' -d '{"email":"ci@test.local","password":"ci123456"}' | python3 -c "import sys,json; print(json.load(sys.stdin).get('token',''))")
+          test -n "$token"; echo "JWT OK"
+      - name: Logs on failure
+        if: failure()
+        working-directory: backend
+        run: docker compose logs
